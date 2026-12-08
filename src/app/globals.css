@@ -1,43 +1,49 @@
 @import "tailwindcss";
 
 /*
- * Charlène — Editorial Sage palette
+ * Charlène — Limestone & Lipstick
  *
- * Deep forest sage as primary, warm ivory background, terracotta as the
- * single warm accent. Smaller radii and an editorial serif (Fraunces) give
- * the site a magazine-considered feel without being heavy.
+ * Warm limestone and greige from a quiet, arched salon interior; ink
+ * black from fine fashion illustration; lipstick red as the one loud
+ * accent (booking button, the lips in the drawings), with blush and
+ * brass for small details. Typography: Bodoni Moda over Jost (set in
+ * app/layout.tsx).
  */
 
 :root {
-  --background: #f4f0e8;
-  --foreground: #1a2620;
+  --background: #f4eee7; /* limestone */
+  --foreground: #2a2320; /* warm ink */
 
-  --card: #fbf8f1;
-  --card-foreground: #1a2620;
+  --card: #fbf8f4;
+  --card-foreground: #2a2320;
 
-  --popover: #fbf8f1;
-  --popover-foreground: #1a2620;
+  --popover: #fbf8f4;
+  --popover-foreground: #2a2320;
 
-  --primary: #2d4f3f;
-  --primary-foreground: #f4f0e8;
+  --primary: #2a2320; /* ink: calm default for buttons */
+  --primary-foreground: #f8f3ed;
 
-  --secondary: #e2e5dc;
-  --secondary-foreground: #1a2620;
+  --secondary: #ebe2d8; /* sand */
+  --secondary-foreground: #2a2320;
 
-  --muted: #eceae0;
-  --muted-foreground: #5b6661;
+  --muted: #efe7de;
+  --muted-foreground: #7a6c63; /* taupe */
 
-  --accent: #c2735c;
-  --accent-foreground: #f4f0e8;
+  --accent: #a3202d; /* lipstick */
+  --accent-foreground: #fbf4ef;
 
-  --destructive: #9e2a2b;
+  --destructive: #8f1d24;
   --destructive-foreground: #ffffff;
 
-  --border: #d4d2c5;
-  --input: #d4d2c5;
-  --ring: #2d4f3f;
+  --border: #dccfc2;
+  --input: #d8cabd;
+  --ring: #a3202d;
 
-  --radius: 0.375rem;
+  --blush: #f0dcd6;
+  --brass: #a9875a;
+  --greige: #cbbcad;
+
+  --radius: 0.25rem;
 }
 
 @theme inline {
@@ -69,6 +75,10 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-blush: var(--blush);
+  --color-brass: var(--brass);
+  --color-greige: var(--greige);
+
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
 
@@ -92,32 +102,125 @@
   body {
     font-family: var(--font-body), system-ui, -apple-system, "Segoe UI",
       sans-serif;
-    font-feature-settings: "ss01", "cv11";
+    font-weight: 350;
+    letter-spacing: 0.005em;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display), "Fraunces", Georgia, serif;
-    letter-spacing: -0.015em;
+    font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
+    letter-spacing: -0.01em;
     font-weight: 400;
-    font-variation-settings: "SOFT" 50, "opsz" 144;
   }
 
   h1 {
-    line-height: 1.02;
+    line-height: 1;
   }
 
   h2 {
-    line-height: 1.1;
+    line-height: 1.08;
   }
 
   a {
-    text-underline-offset: 4px;
+    text-underline-offset: 5px;
   }
 
   ::selection {
-    background: var(--accent);
-    color: var(--accent-foreground);
+    background: var(--blush);
+    color: var(--foreground);
+  }
+
+  /* Keyboard focus: a thin lipstick line instead of the browser default. */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* The salon's signature shape: an arched mirror. Top corners become a
+     half-circle as long as the element is taller than it is wide. */
+  .arch {
+    border-top-left-radius: 9999px;
+    border-top-right-radius: 9999px;
+  }
+
+  /* Small caps-style label used above headings. */
+  .eyebrow {
+    font-family: var(--font-body), sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  /* Underline that grows from the left on hover. */
+  .ink-link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ink-link:hover,
+  .ink-link:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Line drawings: every stroke with pathLength="1" draws itself once the
+     parent gets data-drawn="true" (set by <DrawOnView>). */
+  .line-art [data-stroke] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .line-art[data-drawn="true"] [data-stroke] {
+    animation: draw-line var(--draw-duration, 2.4s) cubic-bezier(0.65, 0, 0.35, 1)
+      forwards;
+    animation-delay: var(--draw-delay, 0s);
+  }
+  .line-art [data-fill] {
+    opacity: 0;
+  }
+  .line-art[data-drawn="true"] [data-fill] {
+    animation: fade-in 0.9s ease-out forwards;
+    animation-delay: var(--fill-delay, 1.6s);
+  }
+
+  /* Soft paper grain over large calm areas. */
+  .paper {
+    background-image: radial-gradient(
+        circle at 20% 15%,
+        rgb(255 255 255 / 0.55),
+        transparent 55%
+      ),
+      radial-gradient(circle at 85% 80%, rgb(203 188 173 / 0.25), transparent 50%);
+  }
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-art [data-stroke] {
+    stroke-dashoffset: 0;
+    animation: none !important;
+  }
+  .line-art [data-fill] {
+    opacity: 1;
+    animation: none !important;
   }
 }

@@ -8,11 +8,12 @@ import {
   ABOUT_IMAGE_FALLBACK,
 } from "@/lib/portfolio";
 import { listVisibleReviews } from "@/lib/db/reviews";
-import { ServiceCard } from "@/components/public/service-card";
-import { HeroCarousel } from "@/components/public/hero-carousel";
+import { ServiceList } from "@/components/public/service-card";
 import { FaqSection } from "@/components/public/faq-section";
 import { PublicReviewForm } from "@/components/public/public-review-form";
 import { JsonLd } from "@/components/seo/json-ld";
+import { DrawOnView } from "@/components/art/draw-on-view";
+import { HairDivider, NeckArt, ProfileArt } from "@/components/art/line-art";
 import {
   getResolvedContent,
   getSiteValue,
@@ -47,8 +48,7 @@ export default async function HomePage() {
   const featuredSet = new Set(featuredIds);
   const selected = services.filter((s) => featuredSet.has(s.id));
   const previewServices = selected.length > 0 ? selected : regular;
-  const portfolioStrip = portfolio.slice(0, 6);
-  const heroSlides = portfolio.slice(0, 5);
+  const portfolioStrip = portfolio.slice(0, 4);
   const reviews =
     dbReviews.length > 0
       ? dbReviews.map((r) => ({ quote: r.quote, author: r.author }))
@@ -77,129 +77,136 @@ export default async function HomePage() {
         }}
       />
 
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-background">
-        <HeroCarousel slides={heroSlides} />
-        <div className="relative mx-auto max-w-6xl px-4 py-28 md:py-44">
-          <p className="font-serif text-sm italic tracking-wide text-accent">
-            {content["home.hero.eyebrow"]}
-          </p>
-          <h1 className="mt-6 max-w-3xl text-pretty text-5xl tracking-tight sm:text-6xl md:text-[5.5rem]">
+      {/* Hero — headline beside an arched "mirror" holding the drawing */}
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-10 md:grid-cols-[1.15fr_1fr] md:gap-20 md:px-10 md:pb-28 md:pt-16">
+        <div>
+          <p className="eyebrow">{content["home.hero.eyebrow"]}</p>
+          <h1 className="mt-7 max-w-xl text-balance text-[3.25rem] sm:text-7xl lg:text-[5.75rem]">
             {content["home.hero.title"]}
           </h1>
-          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-8 max-w-md text-lg leading-relaxed text-muted-foreground">
             {content["home.hero.subtitle"]}
           </p>
-          <div className="mt-12 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-5">
             <Link
               href={landing.hero.primaryCta.href}
-              className="inline-flex items-center justify-center rounded-sm bg-accent px-7 py-3.5 text-sm uppercase tracking-[0.18em] text-accent-foreground transition hover:bg-accent/90"
+              className="inline-flex items-center justify-center rounded-full bg-accent px-9 py-4 text-[0.6875rem] uppercase tracking-[0.28em] text-accent-foreground transition hover:bg-foreground"
             >
               {content["home.hero.cta1"]}
             </Link>
             <Link
               href={landing.hero.secondaryCta.href}
-              className="inline-flex items-center justify-center rounded-sm border border-foreground/20 px-7 py-3.5 text-sm uppercase tracking-[0.18em] transition hover:border-foreground hover:bg-foreground hover:text-background"
+              className="ink-link pb-1 text-[0.6875rem] uppercase tracking-[0.28em]"
             >
               {content["home.hero.cta2"]}
             </Link>
           </div>
         </div>
-      </section>
 
-      {/* Services preview */}
-      <section className="mx-auto max-w-6xl px-4 py-24">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-accent">
-              Diensten
-            </p>
-            <h2 className="mt-4 text-4xl tracking-tight sm:text-5xl">
-              {content["home.services.title"]}
-            </h2>
-            <p className="mt-4 max-w-xl text-muted-foreground">
-              Een greep uit het aanbod. Bekijk{" "}
-              <Link href="/diensten" className="underline underline-offset-4">
-                alle diensten
-              </Link>
-              .
-            </p>
+        <div className="mx-auto w-full max-w-[17rem] sm:max-w-[22rem] md:max-w-[26rem]">
+          <div className="arch paper relative aspect-[4/5.4] overflow-hidden bg-blush/60">
+            <div aria-hidden className="arch absolute inset-3 border border-foreground/10" />
+            <DrawOnView immediate className="absolute inset-x-6 bottom-0 top-14">
+              <ProfileArt
+                className="h-full w-full"
+                title={`Lijntekening: vrouw met lang haar en rode lippen`}
+              />
+            </DrawOnView>
           </div>
         </div>
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {previewServices.map((service) => (
-            <ServiceCard key={service.id} service={service} />
+      </section>
+
+      {/* Services — like the printed price list on the salon wall */}
+      <section className="mx-auto max-w-5xl px-5 py-20 md:px-10 md:py-28">
+        <div className="text-center">
+          <p className="eyebrow">Diensten</p>
+          <h2 className="mt-5 text-5xl sm:text-6xl">
+            {content["home.services.title"]}
+          </h2>
+        </div>
+        <div className="mt-16">
+          <ServiceList services={previewServices} />
+        </div>
+        <p className="mt-12 text-center">
+          <Link
+            href="/diensten"
+            className="ink-link pb-1 text-[0.6875rem] uppercase tracking-[0.28em]"
+          >
+            Alle diensten &amp; prijzen
+          </Link>
+        </p>
+      </section>
+
+      <DrawOnView className="mx-auto max-w-7xl px-5 md:px-10">
+        <HairDivider className="block h-16 w-full" />
+      </DrawOnView>
+
+      {/* Portfolio — a row of arched mirrors, the middle ones set lower */}
+      <section className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p className="eyebrow">Werk</p>
+            <h2 className="mt-5 text-5xl sm:text-6xl">
+              {content["home.portfolio.title"]}
+            </h2>
+          </div>
+          <Link
+            href="/portfolio"
+            className="ink-link pb-1 text-[0.6875rem] uppercase tracking-[0.28em]"
+          >
+            Bekijk alles
+          </Link>
+        </div>
+        <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+          {(portfolioStrip.length > 0
+            ? portfolioStrip
+            : Array.from({ length: 4 }, () => null)
+          ).map((img, i) => (
+            <Link
+              key={img?.src ?? i}
+              href="/portfolio"
+              className={
+                "arch group relative block aspect-[3/4.4] overflow-hidden bg-muted " +
+                (i % 2 === 1 ? "md:translate-y-12" : "")
+              }
+            >
+              {img && (
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                  className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
+                />
+              )}
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* Portfolio strip */}
-      <section className="border-y border-border bg-secondary/40">
-        <div className="mx-auto max-w-6xl px-4 py-24">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-accent">
-                Werk
-              </p>
-              <h2 className="mt-4 text-4xl tracking-tight sm:text-5xl">
-                {content["home.portfolio.title"]}
-              </h2>
-            </div>
-            <Link
-              href="/portfolio"
-              className="text-xs uppercase tracking-[0.18em] underline underline-offset-[6px]"
-            >
-              Bekijk alles
-            </Link>
-          </div>
-          <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {portfolioStrip.length > 0
-              ? portfolioStrip.map((img) => (
-                  <Link
-                    key={img.src}
-                    href="/portfolio"
-                    className="relative block aspect-square overflow-hidden rounded-sm bg-muted"
-                  >
-                    <Image
-                      src={img.src}
-                      alt={img.alt}
-                      fill
-                      sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
-                      className="object-cover transition-transform duration-500 hover:scale-105"
-                    />
-                  </Link>
-                ))
-              : Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="aspect-square rounded-sm bg-muted"
-                    aria-hidden
-                  />
-                ))}
-          </div>
-        </div>
-      </section>
-
       {/* About */}
-      <section className="mx-auto max-w-6xl px-4 py-24">
-        <div className="grid gap-16 md:grid-cols-2 md:items-center">
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-muted md:order-last">
-            <Image
-              src={aboutImage}
-              alt={business.name}
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
+      <section className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-32">
+        <div className="grid items-center gap-16 md:grid-cols-[1fr_1.1fr] md:gap-24">
+          <div className="relative mx-auto w-full max-w-sm">
+            <div className="arch relative aspect-[3/4.2] overflow-hidden bg-muted">
+              <Image
+                src={aboutImage}
+                alt={business.name}
+                fill
+                sizes="(min-width: 768px) 40vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <DrawOnView className="absolute -bottom-10 -right-6 w-36 rounded-sm bg-card p-3 shadow-[0_20px_50px_-25px_rgb(42_35_32/0.4)] md:-right-16 md:w-44">
+              <NeckArt className="h-auto w-full" />
+            </DrawOnView>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-accent">
-              Over
-            </p>
-            <h2 className="mt-4 text-4xl tracking-tight sm:text-5xl">
+            <p className="eyebrow">Over</p>
+            <h2 className="mt-5 text-5xl sm:text-6xl">
               {content["home.about.title"]}
             </h2>
-            <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-8 max-w-lg whitespace-pre-line text-lg leading-relaxed text-muted-foreground">
               {content["home.about.body"]}
             </p>
           </div>
@@ -207,70 +214,63 @@ export default async function HomePage() {
       </section>
 
       {/* Reviews or Instagram CTA */}
-      <section className="border-t border-border bg-secondary/40">
-        <div className="mx-auto max-w-6xl px-4 py-24">
+      <section className="bg-secondary/60">
+        <div className="mx-auto max-w-5xl px-5 py-24 md:px-10 md:py-32">
           {reviews.length > 0 ? (
             <>
-              <p className="text-xs uppercase tracking-[0.2em] text-accent">
-                Reviews
-              </p>
-              <h2 className="mt-4 text-4xl tracking-tight sm:text-5xl">
-                {content["home.reviews.title"]}
-              </h2>
-              <div className="mt-12 grid gap-6 md:grid-cols-3">
+              <div className="text-center">
+                <p className="eyebrow">Reviews</p>
+                <h2 className="mt-5 text-5xl sm:text-6xl">
+                  {content["home.reviews.title"]}
+                </h2>
+              </div>
+              <div className="mt-16 grid gap-x-16 gap-y-14 md:grid-cols-2">
                 {reviews.map((r, i) => (
-                  <figure
-                    key={i}
-                    className="flex h-full flex-col rounded-sm border border-border bg-card p-7"
-                  >
-                    <p className="font-serif text-3xl leading-none text-accent" aria-hidden>
+                  <figure key={i} className="relative pl-10">
+                    <span
+                      aria-hidden
+                      className="absolute left-0 top-[-0.6rem] font-serif text-6xl leading-none text-accent"
+                    >
                       &ldquo;
-                    </p>
-                    <blockquote className="mt-2 flex-1 text-base leading-relaxed">
+                    </span>
+                    <blockquote className="font-serif text-2xl italic leading-snug">
                       {r.quote}
                     </blockquote>
-                    <figcaption className="mt-6 text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                      — {r.author}
-                    </figcaption>
+                    <figcaption className="eyebrow mt-5">{r.author}</figcaption>
                   </figure>
                 ))}
               </div>
             </>
           ) : (
-            <div className="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="max-w-xl">
-                <p className="text-xs uppercase tracking-[0.2em] text-accent">
-                  Instagram
-                </p>
-                <h2 className="mt-4 text-4xl tracking-tight sm:text-5xl">
-                  Volg het werk op Instagram
-                </h2>
-                <p className="mt-4 text-muted-foreground">
-                  Nieuwe looks en behind-the-scenes — bekijk het meest recente
-                  werk op{" "}
-                  <span className="font-medium text-foreground">
-                    @{business.socials.instagram}
-                  </span>
-                  .
-                </p>
-              </div>
+            <div className="text-center">
+              <p className="eyebrow">Instagram</p>
+              <h2 className="mt-5 text-5xl sm:text-6xl">
+                Volg het werk op Instagram
+              </h2>
+              <p className="mx-auto mt-6 max-w-md text-muted-foreground">
+                Nieuwe looks en een kijkje achter de schermen op{" "}
+                <span className="text-foreground">
+                  @{business.socials.instagram}
+                </span>
+                .
+              </p>
               <a
                 href={business.socials.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center rounded-sm bg-accent px-7 py-3.5 text-sm uppercase tracking-[0.18em] text-accent-foreground transition hover:bg-accent/90"
+                className="mt-10 inline-flex items-center justify-center rounded-full bg-accent px-9 py-4 text-[0.6875rem] uppercase tracking-[0.28em] text-accent-foreground transition hover:bg-foreground"
               >
                 Volg op Instagram
               </a>
             </div>
           )}
 
-          <div className="mt-16 border-t border-border pt-8">
+          <div className="mx-auto mt-20 max-w-xl border-t border-foreground/15 pt-10 text-center">
             <p className="text-sm text-muted-foreground">
               Geweest? Deel je ervaring — na een korte controle verschijnt je
               review hier.
             </p>
-            <div className="mt-3">
+            <div className="mt-4">
               <PublicReviewForm />
             </div>
           </div>

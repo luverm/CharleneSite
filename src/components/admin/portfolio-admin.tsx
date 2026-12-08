@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, useId } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { GripVertical } from "lucide-react";
@@ -45,6 +45,8 @@ export function PortfolioAdmin({
     images.filter((i): i is Photo => typeof i.name === "string"),
   );
   const [aboutSel, setAboutSel] = useState(aboutImage);
+  // Stable id so dnd-kit's aria-describedby matches between server and client.
+  const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
   );
@@ -141,6 +143,7 @@ export function PortfolioAdmin({
             kies je welke foto bij het &ldquo;Over&rdquo;-blok op de homepage komt.
           </p>
           <DndContext
+            id={dndId}
             sensors={sensors}
             collisionDetection={closestCenter}
             onDragEnd={onDragEnd}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useId } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { GripVertical, Star, X } from "lucide-react";
@@ -49,6 +49,8 @@ export function ServiceList({
     () => new Set(featuredIds),
   );
   const [, startTransition] = useTransition();
+  // Stable id so dnd-kit's aria-describedby matches between server and client.
+  const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
   );
@@ -87,6 +89,7 @@ export function ServiceList({
 
   return (
     <DndContext
+      id={dndId}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={onDragEnd}

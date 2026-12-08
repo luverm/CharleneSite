@@ -23,10 +23,11 @@ export const business = {
     tiktok: "",
   },
   brand: {
-    // Editorial sage: forest-green primary, terracotta accent, ivory background.
-    primaryHex: "#2D4F3F",
-    accentHex: "#C2735C",
-    fontDisplay: "Fraunces",
-    fontBody: "Inter",
+    // Limestone & lipstick: warm ink primary, lipstick-red accent,
+    // limestone background (see app/globals.css).
+    primaryHex: "#2A2320",
+    accentHex: "#A3202D",
+    fontDisplay: "Bodoni Moda",
+    fontBody: "Jost",
   },
 } as const;
