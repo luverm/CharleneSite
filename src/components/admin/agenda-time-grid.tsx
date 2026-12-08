@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useId } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
@@ -86,6 +86,8 @@ export function AgendaTimeGrid({
   const [activeBooking, setActiveBooking] = useState<BookingListItem | null>(
     null,
   );
+  // Stable id so dnd-kit's aria-describedby matches between server and client.
+  const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
   );
@@ -226,6 +228,7 @@ export function AgendaTimeGrid({
         afspraak naar een ander tijdstip om hem te verzetten.
       </p>
       <DndContext
+        id={dndId}
         sensors={sensors}
         collisionDetection={pointerWithin}
         onDragStart={onDragStart}

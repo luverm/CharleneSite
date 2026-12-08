@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Bodoni_Moda, Jost } from "next/font/google";
 import { business } from "@/content/business";
 import "./globals.css";
 
-const inter = Inter({
+// Body: Jost — a geometric sans in the Futura tradition, the classic
+// fashion-magazine partner for a Didone headline.
+const jost = Jost({
   variable: "--font-body",
   subsets: ["latin"],
   display: "swap",
 });
 
-const fraunces = Fraunces({
+// Display: Bodoni Moda — high-contrast Didone with optical sizes, read as
+// "fashion editorial" rather than "template serif".
+const bodoni = Bodoni_Moda({
   variable: "--font-display",
-  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   subsets: ["latin"],
   display: "swap",
@@ -41,7 +44,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#2d4f3f",
+  themeColor: "#f4eee7",
 };
 
 export default function RootLayout({
@@ -52,7 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="nl"
-      className={`${inter.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${jost.variable} ${bodoni.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { listActiveServices } from "@/lib/db/services";
 import type { Service } from "@/lib/services-format";
-import { ServiceCard } from "@/components/public/service-card";
+import { ServiceList } from "@/components/public/service-card";
 import { SERVICE_CATEGORIES, categoryForSlug } from "@/content/services";
 import {
   listServiceCategories,
@@ -62,12 +62,10 @@ export default async function DienstenPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-20">
-      <header className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.2em] text-accent">
-          Aanbod
-        </p>
-        <h1 className="mt-5 text-5xl tracking-tight sm:text-6xl">
+    <div className="mx-auto max-w-5xl px-5 py-16 md:px-10 md:py-24">
+      <header className="mx-auto max-w-2xl text-center">
+        <p className="eyebrow">Aanbod</p>
+        <h1 className="mt-6 text-6xl sm:text-7xl">
           Diensten
         </h1>
         <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-muted-foreground">
@@ -77,18 +75,11 @@ export default async function DienstenPage() {
 
       {groups.map((g) => {
         return (
-          <section key={g.key} className="mt-16">
-            <div className="flex items-baseline justify-between gap-4 border-b border-border pb-4">
-              <h2 className="text-3xl tracking-tight">{g.label}</h2>
-              <span className="text-xs uppercase tracking-wider text-muted-foreground">
-                Direct online boekbaar
-              </span>
-            </div>
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {g.items.map((s) => (
-                <ServiceCard key={s.id} service={s} />
-              ))}
-            </div>
+          <section key={g.key} className="mt-20">
+            <h2 className="mb-6 text-center font-serif text-4xl italic">
+              {g.label}
+            </h2>
+            <ServiceList services={g.items} />
           </section>
         );
       })}

@@ -3,8 +3,10 @@ import { getBusiness } from "@/lib/db/business-settings";
 import { getResolvedContent } from "@/lib/db/site-content";
 import { listOpeningHours } from "@/lib/db/admin-schedule";
 import { getDefaultStaffId } from "@/lib/db/staff";
-import { MobileNav } from "@/components/public/mobile-nav";
+import { SiteMenu } from "@/components/public/site-menu";
 import { ChatWidget } from "@/components/public/chat-widget";
+import { DrawOnView } from "@/components/art/draw-on-view";
+import { HairDivider, LipsMark } from "@/components/art/line-art";
 
 // Weekday order Monday-first; DB weekday: 0 = zondag … 6 = zaterdag.
 const OPENING_DAYS: Array<{ weekday: number; label: string }> = [
@@ -15,11 +17,6 @@ const OPENING_DAYS: Array<{ weekday: number; label: string }> = [
   { weekday: 5, label: "Vrijdag" },
   { weekday: 6, label: "Zaterdag" },
   { weekday: 0, label: "Zondag" },
-];
-
-const navLinks = [
-  { href: "/diensten", label: "Diensten" },
-  { href: "/portfolio", label: "Portfolio" },
 ];
 
 const isFilled = (v: string) => v.length > 0 && !v.startsWith("{{");
@@ -51,67 +48,64 @@ export default async function PublicLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 bg-background/85 backdrop-blur">
-        <nav className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4">
+      <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md">
+        <nav className="mx-auto grid h-20 max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-5 md:px-10">
+          <div className="justify-self-start">
+            <SiteMenu name={business.name} />
+          </div>
+
           <Link
             href="/"
-            aria-label={business.name}
-            className="shrink-0 font-serif text-2xl italic tracking-tight"
+            aria-label={`${business.name} — home`}
+            className="font-serif text-[1.75rem] italic leading-none tracking-tight md:text-[2rem]"
           >
             {business.name}
           </Link>
 
-          <ul className="hidden items-center gap-8 text-xs uppercase tracking-[0.18em] md:flex">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="text-foreground/80 transition hover:text-foreground"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href="/boeken"
-                className="rounded-sm bg-accent px-5 py-2.5 text-accent-foreground transition hover:bg-accent/90"
-              >
-                Boek afspraak
-              </Link>
-            </li>
-          </ul>
-
-          <div className="md:hidden">
-            <MobileNav />
-          </div>
+          <Link
+            href="/boeken"
+            className="group inline-flex items-center gap-2.5 justify-self-end py-2 text-[0.6875rem] uppercase tracking-[0.32em]"
+          >
+            <span
+              aria-hidden
+              className="h-1.5 w-1.5 rounded-full bg-accent transition-transform duration-500 group-hover:scale-150"
+            />
+            <span className="ink-link pb-0.5">
+              Boek<span className="hidden sm:inline"> afspraak</span>
+            </span>
+          </Link>
         </nav>
-        <div className="h-px bg-border/60" aria-hidden />
       </header>
 
       <main className="flex-1">{children}</main>
 
-      <footer className="mt-24 border-t bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+      <footer className="mt-32 bg-secondary/60">
+        <DrawOnView className="text-foreground">
+          <HairDivider className="block h-14 w-full -translate-y-7" />
+        </DrawOnView>
+        <div className="mx-auto max-w-7xl px-5 pb-14 pt-6 md:px-10">
+          <div className="flex flex-wrap gap-x-20 gap-y-12 [&>*:first-child]:mr-auto">
             <div>
-              <p className="font-serif text-2xl italic">{business.name}</p>
-              <p className="mt-3 whitespace-pre-line text-sm text-primary-foreground/70">
+              <p className="flex items-center gap-3 font-serif text-5xl italic leading-none">
+                {business.name}
+                <LipsMark className="h-4 w-8 translate-y-1" />
+              </p>
+              <p className="mt-5 max-w-xs whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
                 {content["site.tagline"]}
               </p>
             </div>
 
             {(isFilled(business.email) || isFilled(business.phone)) && (
               <div>
-                <p className="text-xs uppercase tracking-[0.15em] text-primary-foreground/50">
+                <p className="eyebrow">
                   Contact
                 </p>
-                <ul className="mt-3 space-y-1 text-sm text-primary-foreground/80">
+                <ul className="mt-4 space-y-1.5 text-sm text-foreground/80">
                   {isFilled(business.email) && (
                     <li>
                       <a
                         href={`mailto:${business.email}`}
-                        className="transition hover:text-primary-foreground"
+                        className="ink-link transition hover:text-foreground"
                       >
                         {business.email}
                       </a>
@@ -122,30 +116,30 @@ export default async function PublicLayout({
               </div>
             )}
 
-            <div>
-              <p className="text-xs uppercase tracking-[0.15em] text-primary-foreground/50">
-                Adres
-              </p>
-              <ul className="mt-3 space-y-1 text-sm text-primary-foreground/80">
-                <li>{business.address.street}</li>
-                <li>
-                  {business.address.postcode} {business.address.city}
-                </li>
-              </ul>
-            </div>
+            {isFilled(business.address.street) && (
+              <div>
+                <p className="eyebrow">Adres</p>
+                <ul className="mt-4 space-y-1.5 text-sm text-foreground/80">
+                  <li>{business.address.street}</li>
+                  <li>
+                    {business.address.postcode} {business.address.city}
+                  </li>
+                </ul>
+              </div>
+            )}
 
             {hasOpeningHours && (
               <div>
-                <p className="text-xs uppercase tracking-[0.15em] text-primary-foreground/50">
+                <p className="eyebrow">
                   Openingstijden
                 </p>
-                <ul className="mt-3 space-y-1 text-sm text-primary-foreground/80">
+                <ul className="mt-4 space-y-1.5 text-sm text-foreground/80">
                   {OPENING_DAYS.map((d) => {
                     const ranges = openingByDay.get(d.weekday) ?? [];
                     return (
-                      <li key={d.weekday} className="flex justify-between gap-3">
+                      <li key={d.weekday} className="flex justify-between gap-6 whitespace-nowrap">
                         <span>{d.label}</span>
-                        <span>
+                        <span className="tabular-nums">
                           {ranges.length > 0 ? ranges.join(", ") : "Gesloten"}
                         </span>
                       </li>
@@ -155,18 +149,20 @@ export default async function PublicLayout({
               </div>
             )}
 
+            {(isFilled(business.socials.instagram) ||
+              isFilled(business.socials.tiktok)) && (
             <div>
-              <p className="text-xs uppercase tracking-[0.15em] text-primary-foreground/50">
+              <p className="eyebrow">
                 Volg
               </p>
-              <ul className="mt-3 space-y-1 text-sm text-primary-foreground/80">
+              <ul className="mt-4 space-y-1.5 text-sm text-foreground/80">
                 {isFilled(business.socials.instagram) && (
                   <li>
                     <a
                       href={business.socials.instagramUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="transition hover:text-primary-foreground"
+                      className="ink-link transition hover:text-foreground"
                     >
                       Instagram · @{business.socials.instagram}
                     </a>
@@ -177,9 +173,10 @@ export default async function PublicLayout({
                 )}
               </ul>
             </div>
+            )}
           </div>
 
-          <div className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-primary-foreground/15 pt-6 text-xs text-primary-foreground/60 md:flex-row">
+          <div className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground md:flex-row">
             <p>
               {[
                 isFilled(business.kvk) && `KvK ${business.kvk}`,

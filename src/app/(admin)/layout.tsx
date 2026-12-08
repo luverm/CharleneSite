@@ -23,10 +23,10 @@ export default async function AdminLayout({
   const unreadCount = await countUnreadAdminNotifications();
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
+    <div className="flex min-h-screen flex-col">
       <AdminNav email={user.email ?? null} unreadCount={unreadCount} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col">
         <main className="flex-1">{children}</main>
         <Toaster richColors position="top-right" />
         <LiveNotifications />
